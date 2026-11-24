@@ -1,0 +1,57 @@
+version: '3'
+
+# Talos.pb build automation.
+#
+# Requires:
+#   - Task (https://taskfile.dev) on PATH
+#   - PureBasic 6.x; compiler directories are configured below.
+#
+# Missing compiler installations are skipped, so the same commands work when
+# only one architecture is installed.
+
+vars:
+  PB_X64: 'C:\Program Files\PureBasic\Compilers'
+  PB_X86: 'C:\Program Files (x86)\PureBasic\Compilers'
+  BUILD_SCRIPT: 'scripts\build.ps1'
+  BENCH_SCRIPT: 'scripts\bench.ps1'
+
+tasks:
+  default:
+    desc: Build and test everything
+    cmds:
+      - task: build
+
+  build:
+    desc: Compile and run the tests, then compile every example
+    cmds:
+      - powershell -NoProfile -ExecutionPolicy Bypass -File "{{.BUILD_SCRIPT}}" -Target all -PbX64 "{{.PB_X64}}" -PbX86 "{{.PB_X86}}"
+
+  test:
+    desc: Compile and run the unit tests with every available backend
+    cmds:
+      - powershell -NoProfile -ExecutionPolicy Bypass -File "{{.BUILD_SCRIPT}}" -Target test -PbX64 "{{.PB_X64}}" -PbX86 "{{.PB_X86}}"
+
+  test-x64:
+    desc: Run the unit tests with the x64 compilers
+    cmds:
+      - powershell -NoProfile -ExecutionPolicy Bypass -File "{{.BUILD_SCRIPT}}" -Target test -Arch x64 -PbX64 "{{.PB_X64}}" -PbX86 "{{.PB_X86}}"
+
+  test-x86:
+    desc: Run the unit tests with the x86 compilers
+    cmds:
+      - powershell -NoProfile -ExecutionPolicy Bypass -File "{{.BUILD_SCRIPT}}" -Target test -Arch x86 -PbX64 "{{.PB_X64}}" -PbX86 "{{.PB_X86}}"
+
+  examples:
+    desc: Compile every example with all available backends
+    cmds:
+      - powershell -NoProfile -ExecutionPolicy Bypass -File "{{.BUILD_SCRIPT}}" -Target examples -PbX64 "{{.PB_X64}}" -PbX86 "{{.PB_X86}}"
+
+  bench:
+    desc: Compile and run the performance benchmarks (x64/fasm)
+    cmds:
+      - powershell -NoProfile -ExecutionPolicy Bypass -File "{{.BENCH_SCRIPT}}" -PbX64 "{{.PB_X64}}"
+
+  clean:
+    desc: Remove compiled binaries and the build directory
+    cmds:
+      - powershell -NoProfile -ExecutionPolicy Bypass -File "{{.BUILD_SCRIPT}}" -Target clean

@@ -1,0 +1,52 @@
+feat!: rewrite Testing.pb as a full-featured UTF-8 test framework
+
+Rewrite the framework around an internal result model that every
+renderer reads, so the console, log, JSON and JUnit reports always
+show the same statuses and diagnostics.
+
+Tests and lifecycle
+- Test/EndTest registration, optional Suite and #TESTING_SUITE$.
+- Statuses passed, failed, skipped, pending and error.
+- SkipTest, PendingTest and FailTest messages.
+- BeforeEach/AfterEach hooks; AfterEach also runs after a failure.
+- RunAll(exitAfter) and Run(TestName); one suite per process.
+
+Assertions and diagnostics
+- Assert, AssertEqual, AssertNotEqual, AssertBigger, AssertSmaller,
+  AssertInRange, AssertApproxEqual.
+- AssertStrEqual, AssertStrNotEqual, AssertStrContains.
+- AssertNull, AssertNotNull.
+- AssertListEqual, AssertStrListEqual, AssertStructureEqual.
+- Every failure records message, expected/actual values, description,
+  source file and line.
+
+Output
+- ConsoleColor-based color with TTY detection and NO_COLOR support.
+- #TESTING_COLOR_ON/OFF, #TESTING_QUIET, #TESTING_VERBOSE and
+  TTY-only progress.
+- ASCII decorations by default; #TESTING_UNICODE switches the separator
+  to U+2500 and #TESTING_ASCII disables color.
+- Single-line summary and a final RESULT line.
+
+UTF-8
+- All .pb/.pbi sources are saved as UTF-8 with BOM.
+- Console, log, JSON and JUnit preserve Unicode, including Cyrillic,
+  CJK and emoji; nothing is replaced with "?".
+- The log is UTF-8 without BOM, has no ANSI escapes and stays complete
+  in quiet mode.
+- Windows TTY switches to code page 65001; redirected output is UTF-8.
+- Surrogate-safe truncation keeps emoji intact in narrow columns.
+- JsonEscapeString and XmlEscapeString leave valid Unicode untouched.
+
+Reports and CI
+- JSON report with a stable schema_version = 1.
+- JUnit XML with pending mapped to skipped.
+- Exit code 0 for pass/skip/pending and 1 for failed/error.
+- Missing report directories are created automatically.
+
+Tooling and docs
+- Self-test suite plus Windows (x64/x86, fasm/C) and POSIX runners.
+- Taskfile with optional compiler paths; missing auto-detected
+  compilers are skipped and explicitly supplied bad paths fail.
+- Examples for basic usage, assertions, hooks and reports.
+- Russian and English documentation.
